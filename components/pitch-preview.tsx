@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 const players = [
   [22, 22, 11], [50, 16, 9], [78, 22, 7],
   [26, 43, 8], [50, 49, 6], [74, 43, 10],
@@ -5,7 +7,7 @@ const players = [
   [50, 88, 1],
 ];
 
-export function PitchPreview() {
+export function Pitch({ children }: { children?: ReactNode }) {
   return (
     <svg viewBox="0 0 400 500" aria-hidden="true" className="block w-full rounded-md border border-[#54735e]">
       <rect width="400" height="500" fill="#204531" />
@@ -18,12 +20,20 @@ export function PitchPreview() {
         <path d="M155 25v27h90V25 M155 475v-27h90v27" />
         <circle cx="200" cy="250" r="48" />
       </g>
+      {children}
+    </svg>
+  );
+}
+
+export function PitchPreview() {
+  return (
+    <Pitch>
       {players.map(([x, y, number]) => (
         <g key={number} transform={`translate(${x * 4} ${y * 5})`}>
           <circle r="19" fill="#d9fa74" stroke="#10271f" strokeWidth="2" />
           <text className="font-mono" textAnchor="middle" y="5" fontSize="15" fontWeight="800" fill="#10271f">{number}</text>
         </g>
       ))}
-    </svg>
+    </Pitch>
   );
 }
