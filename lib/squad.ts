@@ -1,5 +1,5 @@
 export const categories = ["University", "School", "Club", "National team", "Grassroots", "Other"] as const;
-export const positions = ["Goalkeeper", "Defender", "Midfielder", "Forward"] as const;
+export const positions = ["Goalkeeper", "Defender", "Midfielder", "Forward", "Unspecified"] as const;
 export const roles = ["None", "Captain", "Vice-captain"] as const;
 
 export type TeamDetails = {

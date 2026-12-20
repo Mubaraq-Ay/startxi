@@ -3,6 +3,7 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon } from "@hugeicons/core-free-icons";
+import { ClubImport } from "@/components/club-import";
 import { Card, CardContent } from "@/components/ui/card";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { categories, positions, roles, savePlayer, type Player, type Team, type TeamDetails } from "@/lib/squad";
@@ -14,7 +15,7 @@ const field = "mt-1 block min-h-10 w-full rounded-md border border-border bg-bac
 const label = "block text-sm font-semibold";
 const validImages = ["image/png", "image/jpeg", "image/webp", "image/gif", "image/avif"];
 
-type Editor = { kind: "team"; team?: Team } | { kind: "player"; team: Team; player?: Player };
+type Editor = { kind: "import" } | { kind: "team"; team?: Team } | { kind: "player"; team: Team; player?: Player };
 
 async function readImage(form: FormData, previous: string): Promise<string> {
   const file = form.get("image");
@@ -63,6 +64,7 @@ export function TeamManager() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [importStatus, setImportStatus] = useState("");
   const selected = teams.find(({ id }) => id === selectedId) ?? teams[0];
 
   useEffect(() => {
@@ -82,6 +84,7 @@ export function TeamManager() {
 
   function openEditor(next: Editor | null) {
     setError("");
+    setImportStatus("");
     setEditor(next);
   }
 
@@ -109,7 +112,7 @@ export function TeamManager() {
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!editor || busy) return;
+    if (!editor || editor.kind === "import" || busy) return;
     const data = new FormData(event.currentTarget);
     const name = String(data.get("name") ?? "").trim();
     void run(async () => {
@@ -166,6 +169,7 @@ export function TeamManager() {
 
   return (
     <>
+      {importStatus && <p role="status" className="mb-4 text-sm text-muted-foreground">{importStatus}</p>}
       {loading && <p role="status" className="text-muted-foreground">Loading teams...</p>}
       {error && !editor && !pendingRemoval && <p role="alert" className="mb-4 text-sm text-red-800">{error}</p>}
       {ready && (
@@ -178,6 +182,7 @@ export function TeamManager() {
                   <HugeiconsIcon icon={Add01Icon} size={17} aria-hidden="true" /> New team
                 </button>
               </div>
+              <button type="button" className={button + " mb-4 w-full"} disabled={busy} onClick={() => openEditor({ kind: "import" })}>Import a club</button>
               {teams.length ? (
                 <ul className="space-y-2">
                   {teams.map((team) => (
@@ -196,7 +201,23 @@ export function TeamManager() {
             </CardContent>
           </Card>
 
-          {editor ? (
+          {editor?.kind === "import" ? (
+            <ClubImport
+              teamIds={teams.map(({ id }) => id)}
+              onBusyChange={setBusy}
+              onCancel={() => openEditor(null)}
+              onOpen={(id) => { setSelectedId(id); openEditor(null); }}
+              onImport={async (team, notes) => {
+                let existed = false;
+                await persist(team.id, (latest) => {
+                  existed = Boolean(latest);
+                  return latest ?? team;
+                });
+                openEditor(null);
+                setImportStatus(existed ? `${team.name} is already in your teams.` : `${team.name}: ${notes}`);
+              }}
+            />
+          ) : editor ? (
             <Card>
               <CardContent>
                 <h2 className="mb-4 text-xl font-bold">{editor.kind === "team" ? (editor.team ? "Edit team" : "New team") : (editor.player ? "Edit player" : "Add player")}</h2>
