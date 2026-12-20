@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { Card, CardContent } from "@/components/ui/card";
+import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { categories, positions, roles, savePlayer, type Player, type Team, type TeamDetails } from "@/lib/squad";
 import { listTeams, updateTeam } from "@/lib/team-storage";
 
@@ -57,6 +58,7 @@ export function TeamManager() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [selectedId, setSelectedId] = useState("");
   const [editor, setEditor] = useState<Editor | null>(null);
+  const [pendingRemoval, setPendingRemoval] = useState<{ team: Team; player?: Player } | null>(null);
   const [loading, setLoading] = useState(true);
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -145,18 +147,27 @@ export function TeamManager() {
     });
   }
 
-  function remove(team: Team, player?: Player) {
-    if (!window.confirm(player ? `Remove ${player.name} from ${team.name}?` : `Delete ${team.name} and its squad?`)) return;
-    void run(() => persist(team.id, (latest) => {
-      if (!player || !latest) return undefined;
-      return { ...latest, players: latest.players.filter(({ id }) => id !== player.id) };
-    }));
+  function requestRemoval(team: Team, player?: Player) {
+    setError("");
+    setPendingRemoval({ team, player });
+  }
+
+  function confirmRemoval() {
+    if (!pendingRemoval || busy) return;
+    const { team, player } = pendingRemoval;
+    void run(async () => {
+      await persist(team.id, (latest) => {
+        if (!player || !latest) return undefined;
+        return { ...latest, players: latest.players.filter(({ id }) => id !== player.id) };
+      });
+      setPendingRemoval(null);
+    });
   }
 
   return (
     <>
       {loading && <p role="status" className="text-muted-foreground">Loading teams...</p>}
-      {error && !editor && <p role="alert" className="mb-4 text-sm text-red-800">{error}</p>}
+      {error && !editor && !pendingRemoval && <p role="alert" className="mb-4 text-sm text-red-800">{error}</p>}
       {ready && (
         <div className="grid gap-5 lg:grid-cols-[minmax(220px,1fr)_minmax(0,2.45fr)]">
           <Card>
@@ -253,7 +264,7 @@ export function TeamManager() {
                   </div>
                   <div className="flex gap-2">
                     <button type="button" className={button} disabled={busy} onClick={() => openEditor({ kind: "team", team: selected })}>Edit team</button>
-                    <button type="button" className={button + " text-red-800"} disabled={busy} onClick={() => remove(selected)}>Delete team</button>
+                    <button type="button" className={button + " text-red-800"} disabled={busy} onClick={() => requestRemoval(selected)}>Delete team</button>
                   </div>
                 </div>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -276,7 +287,7 @@ export function TeamManager() {
                         </div>
                         <div className="flex gap-2">
                           <button type="button" className={button} aria-label={`Edit ${player.name}`} disabled={busy} onClick={() => openEditor({ kind: "player", team: selected, player })}>Edit</button>
-                          <button type="button" className={button + " text-red-800"} aria-label={`Remove ${player.name}`} disabled={busy} onClick={() => remove(selected, player)}>Remove</button>
+                          <button type="button" className={button + " text-red-800"} aria-label={`Remove ${player.name}`} disabled={busy} onClick={() => requestRemoval(selected, player)}>Remove</button>
                         </div>
                       </li>
                     ))}
@@ -287,6 +298,18 @@ export function TeamManager() {
           )}
         </div>
       )}
+      <ConfirmDialog
+        open={pendingRemoval !== null}
+        title={pendingRemoval?.player ? "Remove player?" : "Delete team?"}
+        message={pendingRemoval?.player
+          ? `Remove ${pendingRemoval.player.name} from ${pendingRemoval.team.name}?`
+          : `Delete ${pendingRemoval?.team.name ?? ""} and its entire squad?`}
+        confirmLabel={pendingRemoval?.player ? "Remove player" : "Delete team"}
+        busy={busy}
+        error={pendingRemoval ? error : ""}
+        onCancel={() => { setPendingRemoval(null); setError(""); }}
+        onConfirm={confirmRemoval}
+      />
     </>
   );
 }
