@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme inline {
+  --color-background: #f5f5ef;
+  --color-foreground: #16271f;
+  --color-muted-foreground: #516258;
+  --color-border: #d7ded4;
+  --color-card: #fafaf6;
+  --color-card-foreground: var(--color-foreground);
+  --color-forest: #10271f;
+  --color-accent: #d9fa74;
+  --font-sans: var(--font-geist-sans);
+  --font-mono: var(--font-geist-mono);
+}
+
+@utility frame {
+  width: min(1160px, calc(100% - 32px));
+  margin-inline: auto;
+
+  @media (width >= 40rem) {
+    width: min(1160px, calc(100% - 64px));
+  }
+}
+
+@layer base {
+  a:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 4px;
+  }
+}
