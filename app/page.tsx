@@ -2,7 +2,7 @@ import Link from "next/link";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { PitchPreview } from "@/components/pitch-preview";
-import { Card, CardContent } from "@/components/ui/card";
+import { RecentProjects } from "@/components/recent-projects";
 
 export default function HomePage() {
   return (
@@ -24,14 +24,7 @@ export default function HomePage() {
       </section>
       <section aria-labelledby="recent-heading" className="mt-[clamp(2rem,5vw,3.5rem)]">
         <h2 id="recent-heading" className="mb-4 text-[clamp(1.6rem,3vw,2.25rem)] font-bold tracking-[-0.055em]">Recent projects</h2>
-        <Card>
-          <CardContent className="flex flex-wrap items-center justify-between gap-4">
-            <p className="text-muted-foreground">No lineup projects yet.</p>
-            <Link href="/teams" className="inline-flex items-center gap-1 text-sm font-bold underline underline-offset-4">
-              Explore teams <HugeiconsIcon icon={ArrowRight01Icon} size={16} aria-hidden="true" />
-            </Link>
-          </CardContent>
-        </Card>
+        <RecentProjects />
       </section>
     </>
   );

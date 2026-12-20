@@ -19,7 +19,7 @@ export function SiteNavigation() {
         <Link
           key={href}
           href={href}
-          aria-current={pathname === href ? "page" : undefined}
+          aria-current={pathname === href || (href !== "/" && pathname.startsWith(`${href}/`)) ? "page" : undefined}
           className="flex min-h-11 items-center border-b-2 border-transparent text-sm font-semibold whitespace-nowrap text-muted-foreground hover:text-foreground aria-[current=page]:border-[#627e29] aria-[current=page]:text-foreground sm:min-h-[68px]"
         >
           {label}

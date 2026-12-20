@@ -1,3 +1,5 @@
+import type { GraphicFormat } from "./graphic-formats";
+
 export const templates = [
   { id: "classic", name: "Classic", description: "Club colours and a full-width pitch." },
   { id: "broadcast", name: "Broadcast", description: "A split pitch and numbered team sheet." },
@@ -10,6 +12,7 @@ export type TemplateId = (typeof templates)[number]["id"];
 
 export type GraphicStyle = {
   template: TemplateId;
+  format: GraphicFormat;
   primary: string;
   secondary: string;
   showBadges: boolean;
@@ -20,6 +23,7 @@ export type GraphicStyle = {
 
 export const defaultGraphicStyle: GraphicStyle = {
   template: "classic",
+  format: "4:5",
   primary: "",
   secondary: "",
   showBadges: true,

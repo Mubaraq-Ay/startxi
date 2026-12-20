@@ -1,15 +1,7 @@
+import { openDatabase } from "./local-database";
 import type { Team } from "./squad";
 
 const storeName = "teams";
-
-function openDatabase(): Promise<IDBDatabase> {
-  return new Promise((resolve, reject) => {
-    const request = indexedDB.open("startxi", 1);
-    request.onupgradeneeded = () => request.result.createObjectStore(storeName, { keyPath: "id" });
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result);
-  });
-}
 
 export async function listTeams(): Promise<Team[]> {
   const database = await openDatabase();

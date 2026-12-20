@@ -34,10 +34,10 @@ function Roster({ players, label }: { players: Player[]; label: string }) {
 }
 
 export function LineupGraphic({
-  team, opposition, match, slots, substitutes, formation, style,
+  team, opponentBadge, match, slots, substitutes, formation, style,
 }: {
   team: Team;
-  opposition?: Team;
+  opponentBadge?: string;
   match: MatchDetails;
   slots: Slot[];
   substitutes: string[];
@@ -63,7 +63,7 @@ export function LineupGraphic({
   });
   const opponentName = match.opponent.trim();
   const ownSide = { name: team.name, badge: team.badge };
-  const otherSide = { name: opponentName, badge: opposition?.badge };
+  const otherSide = { name: opponentName, badge: opponentBadge };
   const home = match.lineupSide === "home" ? ownSide : otherSide;
   const away = match.lineupSide === "away" ? ownSide : otherSide;
   const date = match.date ? new Date(`${match.date}T00:00:00Z`) : undefined;

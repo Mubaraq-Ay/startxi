@@ -1,15 +1,19 @@
 import { create } from "zustand";
 import { defaultGraphicStyle, type GraphicStyle } from "./graphic-style";
-import { assignPlayer, makeSlots, moveSlot, type Formation, type Point, type Slot } from "./formations";
+import { assignPlayer, makeSlots, moveSlot, type Formation, type Point } from "./formations";
 import { addSubstitute, emptyMatch, updateBenchForAssignment, type MatchDetails } from "./lineup-draft";
 
-type StudioState = {
-  teamId: string;
-  formation: Formation;
-  slots: Slot[];
-  substitutes: string[];
-  match: MatchDetails;
-  graphicStyle: GraphicStyle;
+import type { LineupProject, ProjectDraft } from "./lineup-project";
+import type { Team } from "./squad";
+
+type StudioState = ProjectDraft & {
+  projectId: string | null;
+  projectName: string;
+  projectTeam?: Team;
+  projectOpponent?: { name: string; badge: string };
+  loadProject: (project: LineupProject) => void;
+  resetProject: () => void;
+  markSaved: (id: string, name: string) => void;
   chooseTeam: (teamId: string) => void;
   changeFormation: (formation: Formation) => void;
   assign: (slotId: number, playerId?: string) => void;
@@ -20,15 +24,29 @@ type StudioState = {
   updateGraphicStyle: (style: Partial<GraphicStyle>) => void;
 };
 
-export const useStudio = create<StudioState>()((set) => ({
+const newDraft = (): ProjectDraft => ({
   teamId: "",
   formation: "4-3-3",
   slots: makeSlots("4-3-3"),
   substitutes: [],
   match: emptyMatch,
   graphicStyle: defaultGraphicStyle,
+});
+
+export const useStudio = create<StudioState>()((set) => ({
+  ...newDraft(),
+  projectId: null,
+  projectName: "",
+  loadProject: ({ id, name, draft, team, opponentBadge }) => set({
+    ...draft, projectId: id, projectName: name, projectTeam: team,
+    projectOpponent: opponentBadge ? { name: draft.match.opponent, badge: opponentBadge } : undefined,
+  }),
+  resetProject: () => set({
+    ...newDraft(), projectId: null, projectName: "", projectTeam: undefined, projectOpponent: undefined,
+  }),
+  markSaved: (projectId, projectName) => set({ projectId, projectName }),
   chooseTeam: (teamId) => set((state) => state.teamId === teamId ? state : {
-    teamId, slots: makeSlots(state.formation), substitutes: [],
+    teamId, slots: makeSlots(state.formation), substitutes: [], projectTeam: undefined,
   }),
   changeFormation: (formation) => set((state) => ({ formation, slots: makeSlots(formation, state.slots) })),
   assign: (slotId, playerId) => set((state) => ({

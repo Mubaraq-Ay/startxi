@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Pitch } from "@/components/pitch-preview";
+import { ProjectControls } from "@/components/project-controls";
+import { projectRoster } from "@/lib/lineup-project";
 import { MatchDetailsCard } from "@/components/match-details-card";
 import { SubstitutesCard } from "@/components/substitutes-card";
 import { Card, CardContent } from "@/components/ui/card";
@@ -67,8 +69,14 @@ export function LineupPitch() {
   const [error, setError] = useState(false);
   const [activeId, setActiveId] = useState(0);
   const [placing, setPlacing] = useState(false);
-  const { teamId, formation, slots, substitutes, chooseTeam, changeFormation, assign, move } = useStudio();
-  const team = teams?.find(({ id }) => id === teamId);
+  const { teamId, formation, slots, substitutes, match, projectTeam, projectOpponent, chooseTeam, changeFormation, assign, move } = useStudio();
+  const team = projectRoster(teams?.find(({ id }) => id === teamId), projectTeam);
+  const teamOptions = projectTeam && !teams?.some(({ id }) => id === projectTeam.id)
+    ? [...(teams ?? []), projectTeam]
+    : teams ?? [];
+  const opponentName = match.opponent.trim().toLowerCase();
+  const opponentBadge = teams?.find(({ id, name }) => id !== teamId && name.toLowerCase() === opponentName)?.badge
+    || (projectOpponent?.name.trim().toLowerCase() === opponentName ? projectOpponent.badge : undefined);
   const active = slots.find(({ id }) => id === activeId) ?? slots[0];
   const player = team?.players.find(({ id }) => id === active.playerId);
 
@@ -147,9 +155,9 @@ export function LineupPitch() {
             {error && <p role="alert" className="text-sm text-red-800">Local squads could not be loaded.</p>}
             <label className="block text-sm font-semibold">
               Lineup team
-              <select className={field} value={team?.id ?? ""} disabled={!teams?.length} onChange={(event) => chooseTeam(event.target.value)}>
+              <select className={field} value={team?.id ?? ""} disabled={!teamOptions.length} onChange={(event) => chooseTeam(event.target.value)}>
                 <option value="">{teams ? "Select a team" : error ? "Teams unavailable" : "Loading teams..."}</option>
-                {teams?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+                {teamOptions.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
               </select>
             </label>
             {teams?.length === 0 && <Link href="/teams" className="inline-block text-sm font-semibold underline underline-offset-4">Create a team</Link>}
@@ -191,6 +199,7 @@ export function LineupPitch() {
         </Card>
         <SubstitutesCard team={team} />
         <MatchDetailsCard team={team} />
+        <ProjectControls team={team} opponentBadge={opponentBadge} allowNew />
         <Link href="/templates" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-md bg-forest px-4 text-sm font-bold text-white hover:bg-[#244d37]">
           Preview matchday graphic <HugeiconsIcon icon={ArrowRight01Icon} size={17} aria-hidden="true" />
         </Link>

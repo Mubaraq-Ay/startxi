@@ -4,7 +4,11 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
 import { ArrowRight01Icon } from "@hugeicons/core-free-icons";
+import { GraphicFrame } from "@/components/graphic-frame";
+import { graphicFormats, type GraphicFormat } from "@/lib/graphic-formats";
 import { LineupGraphic } from "@/components/lineup-graphic";
+import { ProjectControls } from "@/components/project-controls";
+import { projectRoster } from "@/lib/lineup-project";
 import { Card, CardContent } from "@/components/ui/card";
 import { templates, type GraphicStyle } from "@/lib/graphic-style";
 import { sampleMatch, sampleSlots, sampleSubstitutes, sampleTeam } from "@/lib/sample-lineup";
@@ -18,12 +22,13 @@ export function GraphicStudio() {
   const [teams, setTeams] = useState<Team[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
-  const { teamId, slots, substitutes, match, formation, graphicStyle, updateGraphicStyle } = useStudio();
-  const team = teams.find(({ id }) => id === teamId);
+  const { teamId, slots, substitutes, match, formation, graphicStyle, projectTeam, projectOpponent, updateGraphicStyle } = useStudio();
+  const team = projectRoster(teams.find(({ id }) => id === teamId), projectTeam);
   const previewTeam = team ?? sampleTeam;
-  const opposition = team ? teams.find(({ id, name }) =>
-    id !== team.id && name.toLowerCase() === match.opponent.trim().toLowerCase()
-  ) : undefined;
+  const opponentName = match.opponent.trim().toLowerCase();
+  const opponent = teams.find(({ id, name }) => id !== teamId && name.toLowerCase() === opponentName);
+  const opponentBadge = opponent?.badge || (projectOpponent?.name.trim().toLowerCase() === opponentName ? projectOpponent.badge : undefined);
+  const format = graphicStyle.format ?? "4:5";
   const selected = templates.find(({ id }) => id === graphicStyle.template) ?? templates[0];
 
   useEffect(() => {
@@ -51,15 +56,17 @@ export function GraphicStudio() {
         </div>
         {error && <p role="alert" className="mb-3 text-sm text-red-800">Local squads could not be loaded.</p>}
         <div className="overflow-hidden rounded-xl border border-border">
-          <LineupGraphic
-            team={previewTeam}
-            opposition={opposition}
-            match={team ? match : sampleMatch}
-            slots={team ? slots : sampleSlots}
-            substitutes={team ? substitutes : sampleSubstitutes}
-            formation={team ? formation : "4-3-3"}
-            style={graphicStyle}
-          />
+          <GraphicFrame format={format} template={graphicStyle.template} primary={graphicStyle.primary || previewTeam.primary}>
+            <LineupGraphic
+              team={previewTeam}
+              opponentBadge={opponentBadge}
+              match={team ? match : sampleMatch}
+              slots={team ? slots : sampleSlots}
+              substitutes={team ? substitutes : sampleSubstitutes}
+              formation={team ? formation : "4-3-3"}
+              style={graphicStyle}
+            />
+          </GraphicFrame>
         </div>
       </div>
 
@@ -83,6 +90,12 @@ export function GraphicStudio() {
         <Card>
           <CardContent className="space-y-4">
             <h2 className="text-lg font-bold">Customize graphic</h2>
+            <label className="block text-sm font-semibold">
+              Aspect ratio
+              <select className={field + " font-mono"} value={format} onChange={(event) => updateGraphicStyle({ format: event.target.value as GraphicFormat })}>
+                {(Object.keys(graphicFormats) as GraphicFormat[]).map((option) => <option key={option}>{option}</option>)}
+              </select>
+            </label>
             <div className="flex flex-wrap items-end gap-4">
               <label className="block text-sm font-semibold">
                 Primary colour
@@ -129,6 +142,8 @@ export function GraphicStudio() {
             </label>
           </CardContent>
         </Card>
+
+        <ProjectControls team={team} opponentBadge={opponentBadge} />
 
         <Link href="/studio" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-md bg-forest px-4 text-sm font-bold text-white hover:bg-[#244d37]">
           Back to Lineup Studio <HugeiconsIcon icon={ArrowRight01Icon} size={17} aria-hidden="true" />
