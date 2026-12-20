@@ -4,7 +4,7 @@ import Link from "next/link";
 import { DragDropProvider, PointerSensor, useDraggable, type DragEndEvent } from "@dnd-kit/react";
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { HugeiconsIcon } from "@hugeicons/react";
-import { Add01Icon } from "@hugeicons/core-free-icons";
+import { Add01Icon, ArrowRight01Icon } from "@hugeicons/core-free-icons";
 import { Pitch } from "@/components/pitch-preview";
 import { MatchDetailsCard } from "@/components/match-details-card";
 import { SubstitutesCard } from "@/components/substitutes-card";
@@ -191,6 +191,9 @@ export function LineupPitch() {
         </Card>
         <SubstitutesCard team={team} />
         <MatchDetailsCard team={team} />
+        <Link href="/templates" className="inline-flex min-h-11 items-center gap-2 justify-self-start rounded-md bg-forest px-4 text-sm font-bold text-white hover:bg-[#244d37]">
+          Preview matchday graphic <HugeiconsIcon icon={ArrowRight01Icon} size={17} aria-hidden="true" />
+        </Link>
       </div>
     </div>
   );

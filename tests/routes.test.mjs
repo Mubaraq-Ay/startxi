@@ -28,7 +28,7 @@ test("production app serves the four milestone routes", { timeout: 20_000 }, asy
     ["/", "STARTXI", true],
     ["/teams", "Teams | STARTXI", false],
     ["/studio", "Lineup Studio | STARTXI", true],
-    ["/templates", "Templates | STARTXI", false],
+    ["/templates", "Templates | STARTXI", true],
   ]) {
     const response = await fetch(origin + route, { signal: AbortSignal.timeout(3000) });
     assert.equal(response.status, 200);

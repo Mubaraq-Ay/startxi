@@ -7,14 +7,21 @@ const players = [
   [50, 88, 1],
 ];
 
-export function Pitch({ children }: { children?: ReactNode }) {
+export const pitchPalettes = {
+  green: { base: "#204531", stripe: "#244d37", line: "#a7c0a8" },
+  dark: { base: "#1c262e", stripe: "#24333d", line: "#9caeb9" },
+  light: { base: "#e5eadf", stripe: "#edf0e9", line: "#577065" },
+};
+
+export function Pitch({ children, tone = "green" }: { children?: ReactNode; tone?: keyof typeof pitchPalettes }) {
+  const palette = pitchPalettes[tone];
   return (
     <svg viewBox="0 0 400 500" aria-hidden="true" className="block w-full rounded-md border border-[#54735e]">
-      <rect width="400" height="500" fill="#204531" />
+      <rect width="400" height="500" fill={palette.base} />
       {[0, 100, 200, 300, 400].map((y) => (
-        <rect key={y} y={y} width="400" height="50" fill="#244d37" />
+        <rect key={y} y={y} width="400" height="50" fill={palette.stripe} />
       ))}
-      <g fill="none" stroke="#a7c0a8" strokeWidth="1.5" opacity=".75">
+      <g fill="none" stroke={palette.line} strokeWidth="1.5" opacity=".75">
         <rect x="20" y="25" width="360" height="450" />
         <path d="M20 250h360 M103 25v77h194V25 M103 475v-77h194v77" />
         <path d="M155 25v27h90V25 M155 475v-27h90v27" />
