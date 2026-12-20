@@ -7,7 +7,7 @@ export const metadata: Metadata = { title: "Lineup Studio" };
 export default function StudioPage() {
   return (
     <>
-      <SectionIntro title="Lineup Studio" description="Arrange your starting XI on the pitch." />
+      <SectionIntro title="Lineup Studio" description="Set your starting XI, pick substitutes, and add match details." />
       <LineupPitch />
     </>
   );

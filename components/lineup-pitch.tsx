@@ -6,6 +6,8 @@ import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from
 import { HugeiconsIcon } from "@hugeicons/react";
 import { Add01Icon } from "@hugeicons/core-free-icons";
 import { Pitch } from "@/components/pitch-preview";
+import { MatchDetailsCard } from "@/components/match-details-card";
+import { SubstitutesCard } from "@/components/substitutes-card";
 import { Card, CardContent } from "@/components/ui/card";
 import { formations, type Formation, type Slot } from "@/lib/formations";
 import type { Player, Team } from "@/lib/squad";
@@ -65,7 +67,7 @@ export function LineupPitch() {
   const [error, setError] = useState(false);
   const [activeId, setActiveId] = useState(0);
   const [placing, setPlacing] = useState(false);
-  const { teamId, formation, slots, chooseTeam, changeFormation, assign, move } = useStudio();
+  const { teamId, formation, slots, substitutes, chooseTeam, changeFormation, assign, move } = useStudio();
   const team = teams?.find(({ id }) => id === teamId);
   const active = slots.find(({ id }) => id === activeId) ?? slots[0];
   const player = team?.players.find(({ id }) => id === active.playerId);
@@ -144,7 +146,7 @@ export function LineupPitch() {
             </div>
             {error && <p role="alert" className="text-sm text-red-800">Local squads could not be loaded.</p>}
             <label className="block text-sm font-semibold">
-              Team
+              Lineup team
               <select className={field} value={team?.id ?? ""} disabled={!teams?.length} onChange={(event) => chooseTeam(event.target.value)}>
                 <option value="">{teams ? "Select a team" : error ? "Teams unavailable" : "Loading teams..."}</option>
                 {teams?.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
@@ -174,7 +176,7 @@ export function LineupPitch() {
               <select className={field} disabled={!team?.players.length} value={player?.id ?? ""} onChange={(event) => assign(active.id, event.target.value || undefined)}>
                 <option value="">Unassigned</option>
                 {team?.players.map((item) => (
-                  <option key={item.id} value={item.id}>{item.number} - {item.name} ({item.position})</option>
+                  <option key={item.id} value={item.id}>{item.number} - {item.name} ({item.position}){substitutes.includes(item.id) ? " / Substitute" : ""}</option>
                 ))}
               </select>
             </label>
@@ -187,6 +189,8 @@ export function LineupPitch() {
             </p>
           </CardContent>
         </Card>
+        <SubstitutesCard team={team} />
+        <MatchDetailsCard team={team} />
       </div>
     </div>
   );
